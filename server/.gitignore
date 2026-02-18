@@ -1,5 +1,13 @@
 node_modules
+dist
+
 # Keep environment variables out of version control
 .env
+
+# Compiled output (TypeScript emits alongside source)
+src/**/*.js
+src/**/*.js.map
+src/**/*.d.ts
+src/**/*.d.ts.map
 
 /generated/prisma

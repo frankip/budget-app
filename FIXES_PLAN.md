@@ -6,8 +6,8 @@ Each fix will be committed individually before moving to the next.
 ---
 
 ## Fix #1 — Server TypeScript Compilation Errors
-**Status:** ⬜ TODO  
-**Commit:** —
+**Status:** ✅ DONE  
+**Commit:** `9397386`
 
 The server fails `tsc` with multiple errors due to strict TypeScript settings:
 
@@ -24,8 +24,8 @@ The server fails `tsc` with multiple errors due to strict TypeScript settings:
 ---
 
 ## Fix #2 — Missing `Category` Entity in Database Schema
-**Status:** ⬜ TODO  
-**Commit:** —
+**Status:** ✅ DONE  
+**Commit:** `9529307`
 
 The technical design specifies a `Category` model with `id`, `name`, and `type` (INCOME/EXPENSE enum).
 Currently `category` is just a plain `String?` field on `Transaction`.
@@ -38,8 +38,8 @@ Currently `category` is just a plain `String?` field on `Transaction`.
 ---
 
 ## Fix #3 — Dashboard API Endpoint at Wrong Path
-**Status:** ⬜ TODO  
-**Commit:** —
+**Status:** ✅ DONE  
+**Commit:** `a47cfbe`
 
 The spec requires `GET /api/reports/dashboard`.  
 Currently it lives at `GET /api/transactions/stats/dashboard`.
@@ -52,8 +52,8 @@ Currently it lives at `GET /api/transactions/stats/dashboard`.
 ---
 
 ## Fix #4 — JWT Should Use HttpOnly Cookies
-**Status:** ⬜ TODO  
-**Commit:** —
+**Status:** ✅ DONE  
+**Commit:** `35c7a52`
 
 The spec says: *"JWT with HttpOnly cookies"*.  
 Currently the token is returned in the JSON response body and must be stored client-side (localStorage/memory), which is less secure.
