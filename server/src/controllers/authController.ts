@@ -44,8 +44,15 @@ export const register = async (req: Request, res: Response) => {
             { expiresIn: '7d' }
         );
 
+        // Set cookie
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
+
         res.status(201).json({
-            token,
             user: {
                 id: user.id,
                 email: user.email,
@@ -83,8 +90,15 @@ export const login = async (req: Request, res: Response) => {
             { expiresIn: '7d' }
         );
 
+        // Set cookie
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
+
         res.json({
-            token,
             user: {
                 id: user.id,
                 email: user.email,
@@ -97,4 +111,8 @@ export const login = async (req: Request, res: Response) => {
         }
         res.status(500).json({ error: 'Internal server error' });
     }
+};
+export const logout = async (_req: Request, res: Response) => {
+    res.clearCookie('token');
+    res.json({ message: 'Logged out successfully' });
 };
