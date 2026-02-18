@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  accounts  Account[]
+}
+
+model Account {
+  id           String        @id @default(uuid())
+  userId       String
+  name         String
+  type         AccountType
+  balance      Decimal       @default(0)
+  isBank       Boolean       @default(false) 
+  user         User          @relation(fields: [userId], references: [id])
+  transactions Transaction[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  accountId   String
+  amount      Decimal
+  type        TransactionType // INCOME or EXPENSE
+  date        DateTime
+  category    String?         // e.g. "Food", "Transport"
+  description String?
+  isRecurring Boolean         @default(false)
+  account     Account         @relation(fields: [accountId], references: [id])
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  
+  // Expenses specific fields
+  recipient   String?         // Who the money went to
+  cost        Decimal?        // Explicit "cost" field from requirements (could be fee)
+}
+
+enum AccountType {
+  BANK
+  MOBILE_MONEY
+  CASH
+  OTHER
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
