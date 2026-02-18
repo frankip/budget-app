@@ -1,80 +1,82 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { Wallet, Loader2, Mail, Lock, ArrowRight, ShieldCheck } from 'lucide-react';
+
 import api from '../api/axios';
-import { LogIn, Mail, Lock, Loader2 } from 'lucide-react';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
     const { login } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setError('');
         setLoading(true);
-
+        setError('');
         try {
             const response = await api.post('/auth/login', { email, password });
             login(response.data.user);
             navigate('/');
         } catch (err: any) {
-            setError(err.response?.data?.error || 'Failed to login');
+            setError(err.response?.data?.error || 'Authentication Failed');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
-            <div className="max-w-md w-full bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/20">
-                <div className="p-8">
-                    <div className="flex justify-center mb-6">
-                        <div className="p-4 bg-indigo-600 rounded-2xl shadow-lg ring-4 ring-indigo-500/30">
-                            <LogIn className="text-white" size={32} />
-                        </div>
+        <div className="min-h-screen bg-brand-white flex items-center justify-center p-6 relative overflow-hidden">
+            {/* Decorative background elements */}
+            <div className="absolute top-0 right-0 w-[50vw] h-[50vh] bg-brand-beige/20 rounded-full -mr-32 -mt-32 blur-[120px]" />
+            <div className="absolute bottom-0 left-0 w-[40vw] h-[40vh] bg-brand-green/5 rounded-full -ml-32 -mb-32 blur-[100px]" />
+
+            <div className="w-full max-w-lg relative animate-in fade-in slide-in-from-bottom-8 duration-1000">
+                <div className="text-center mb-12">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-brand-dark text-brand-white rounded-2xl shadow-2xl mb-8">
+                        <Wallet size={36} />
                     </div>
+                    <h1 className="text-5xl font-black text-brand-dark tracking-tighter mb-4">
+                        Welcome Back
+                    </h1>
+                    <p className="text-brand-dark/40 font-bold uppercase text-[0.6rem] tracking-[0.4em]">Secure Access Protocol</p>
+                </div>
 
-                    <h2 className="text-3xl font-extrabold text-center text-gray-900 dark:text-white mb-2">Welcome Back</h2>
-                    <p className="text-center text-gray-500 dark:text-gray-400 mb-8">Enter your credentials to access your dashboard</p>
-
+                <div className="bg-white p-12 rounded-3xl shadow-2xl border border-brand-beige/30">
                     {error && (
-                        <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 rounded-xl text-sm flex items-center gap-2 animate-shake">
-                            <span className="w-2 h-2 bg-red-600 rounded-full animate-pulse" />
-                            {error}
+                        <div className="mb-8 p-6 bg-brand-red/10 border-2 border-brand-red/20 text-brand-red rounded-3xl flex items-center gap-3 animate-in shake duration-300">
+                            <ShieldCheck size={20} />
+                            <p className="text-xs font-black uppercase tracking-widest">{error}</p>
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-700 dark:text-gray-300 ml-1">Email Address</label>
-                            <div className="relative group">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-600 transition-colors" size={20} />
+                    <form onSubmit={handleSubmit} className="space-y-8">
+                        <div className="space-y-3 group">
+                            <label className="text-[0.6rem] font-black text-brand-dark uppercase tracking-[0.3em] ml-2">Email Identity</label>
+                            <div className="relative">
+                                <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-brand-dark/20 group-focus-within:text-brand-green transition-colors" size={20} />
                                 <input
                                     type="email"
                                     required
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent focus:border-indigo-600 focus:bg-white dark:focus:bg-gray-900 rounded-2xl outline-none transition-all duration-200 text-gray-900 dark:text-white"
-                                    placeholder="john@example.com"
+                                    className="w-full pl-16 pr-8 py-6 bg-brand-beige/20 border-2 border-transparent focus:border-brand-dark rounded-2xl outline-none transition-all text-brand-dark font-black text-lg placeholder:text-brand-dark/10"
+                                    placeholder="name@domain.com"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                 />
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <div className="flex justify-between items-center ml-1">
-                                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Password</label>
-                                <a href="#" className="text-xs text-indigo-600 hover:underline font-medium">Forgot?</a>
-                            </div>
-                            <div className="relative group">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-indigo-600 transition-colors" size={20} />
+                        <div className="space-y-3 group">
+                            <label className="text-[0.6rem] font-black text-brand-dark uppercase tracking-[0.3em] ml-2">Secret Key</label>
+                            <div className="relative">
+                                <Lock className="absolute left-6 top-1/2 -translate-y-1/2 text-brand-dark/20 group-focus-within:text-brand-green transition-colors" size={20} />
                                 <input
                                     type="password"
                                     required
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 dark:bg-gray-800 border-2 border-transparent focus:border-indigo-600 focus:bg-white dark:focus:bg-gray-900 rounded-2xl outline-none transition-all duration-200 text-gray-900 dark:text-white"
+                                    className="w-full pl-16 pr-8 py-6 bg-brand-beige/20 border-2 border-transparent focus:border-brand-dark rounded-2xl outline-none transition-all text-brand-dark font-black text-lg placeholder:text-brand-dark/10"
                                     placeholder="••••••••"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
@@ -85,27 +87,31 @@ export default function Login() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded-2xl font-bold text-lg shadow-lg shadow-indigo-600/40 transform active:scale-[0.98] transition-all flex items-center justify-center gap-2 group"
+                            className="w-full py-6 bg-brand-dark text-brand-white rounded-2xl font-black text-sm tracking-[0.2em] hover:bg-brand-green transition-all duration-500 shadow-2xl shadow-brand-dark/20 flex items-center justify-center gap-4 group"
                         >
                             {loading ? (
                                 <Loader2 className="animate-spin" size={20} />
                             ) : (
                                 <>
-                                    Sign In
-                                    <LogIn size={20} className="group-hover:translate-x-1 transition-transform" />
+                                    AUTHENTICATE
+                                    <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                                 </>
                             )}
                         </button>
                     </form>
 
-                    <div className="mt-8 text-center">
-                        <p className="text-gray-500 dark:text-gray-400">
-                            Don't have an account?{' '}
-                            <Link to="/register" className="text-indigo-600 font-bold hover:underline">
-                                Register now
+                    <div className="mt-12 text-center">
+                        <p className="text-brand-dark/40 font-bold text-sm">
+                            New to the vault?{' '}
+                            <Link to="/register" className="text-brand-green font-black hover:text-brand-dark transition-colors uppercase tracking-widest text-xs">
+                                Create Account
                             </Link>
                         </p>
                     </div>
+                </div>
+
+                <div className="mt-12 text-center opacity-20">
+                    <p className="text-[0.5rem] font-black tracking-[0.5em] text-brand-dark uppercase">© 2026 VibeBudget FinTech Systems</p>
                 </div>
             </div>
         </div>

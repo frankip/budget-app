@@ -2,6 +2,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Accounts from './pages/Accounts';
+import Reports from './pages/Reports';
+import Transactions from './pages/Transactions';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -39,7 +41,8 @@ function App() {
           }>
             <Route index element={<Dashboard />} />
             <Route path="accounts" element={<Accounts />} />
-            <Route path="reports" element={<div className="p-6 text-xl text-gray-800 dark:text-gray-200">Financial Reports (Coming Soon)</div>} />
+            <Route path="transactions" element={<Transactions />} />
+            <Route path="reports" element={<Reports />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,79 +1,122 @@
-import { Link, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Wallet, PieChart, LogOut, User as UserIcon } from 'lucide-react';
+import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { LayoutDashboard, Wallet, PieChart, LogOut, User as UserIcon, Bell, ListOrdered } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Layout() {
     const { user, logout } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
 
     const handleLogout = async () => {
         await logout();
         navigate('/login');
     };
 
+    const isActive = (path: string) => location.pathname === path;
+
+    const navItems = [
+        { path: '/', label: 'Dashboard', icon: LayoutDashboard },
+        { path: '/accounts', label: 'Accounts', icon: Wallet },
+        { path: '/transactions', label: 'Transactions', icon: ListOrdered },
+        { path: '/reports', label: 'Reports', icon: PieChart },
+    ];
+
     return (
-        <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex">
+        <div className="min-h-screen bg-brand-white">
             {/* Sidebar */}
-            <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 hidden md:flex flex-col shadow-sm fixed h-full z-10">
-                <div className="p-6">
-                    <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                        BudgetApp
-                    </h1>
+            <aside className="w-72 bg-brand-dark flex flex-col hidden md:flex fixed left-0 top-0 bottom-0 z-50 shadow-2xl">
+                <div className="p-8">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-brand-green rounded-xl flex items-center justify-center shadow-lg shadow-brand-green/20">
+                            <Wallet className="text-brand-white" size={24} />
+                        </div>
+                        <h1 className="text-2xl font-black text-brand-white tracking-tight">
+                            VibeBudget
+                        </h1>
+                    </div>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-1">
-                    <Link to="/" className="flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-gray-700 hover:text-indigo-600 rounded-xl transition-all duration-200 font-medium">
-                        <LayoutDashboard size={20} />
-                        Dashboard
-                    </Link>
-                    <Link to="/accounts" className="flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-gray-700 hover:text-indigo-600 rounded-xl transition-all duration-200 font-medium">
-                        <Wallet size={20} />
-                        Accounts
-                    </Link>
-                    <Link to="/reports" className="flex items-center gap-3 px-4 py-3 text-gray-700 dark:text-gray-200 hover:bg-indigo-50 dark:hover:bg-gray-700 hover:text-indigo-600 rounded-xl transition-all duration-200 font-medium">
-                        <PieChart size={20} />
-                        Reports
-                    </Link>
+                <nav className="flex-1 px-6 space-y-2 mt-4">
+                    {navItems.map((item) => (
+                        <Link
+                            key={item.path}
+                            to={item.path}
+                            className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all duration-300 group ${isActive(item.path)
+                                ? 'bg-brand-green text-brand-white shadow-lg shadow-brand-green/30'
+                                : 'text-brand-beige hover:bg-white/5 hover:text-brand-white'
+                                }`}
+                        >
+                            <item.icon size={22} className={isActive(item.path) ? 'text-brand-white' : 'text-brand-beige group-hover:text-brand-white'} />
+                            <span className="font-bold tracking-wide">{item.label}</span>
+                        </Link>
+                    ))}
                 </nav>
 
-                <div className="p-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                    <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 dark:bg-gray-900/50 rounded-2xl">
-                        <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 rounded-lg">
-                            <UserIcon size={18} />
+                <div className="p-6 mt-auto">
+                    <div className="bg-white/5 rounded-3xl p-6 border border-white/10 space-y-6">
+                        <div className="flex items-center gap-4">
+                            <div className="w-12 h-12 bg-brand-beige rounded-2xl flex items-center justify-center text-brand-dark shadow-inner">
+                                <UserIcon size={24} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-sm font-black text-brand-white truncate">{user?.name || 'User'}</p>
+                                <p className="text-xs text-brand-beige/60 truncate">{user?.email}</p>
+                            </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user?.name || 'User'}</p>
-                            <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-                        </div>
-                    </div>
 
-                    <button
-                        onClick={handleLogout}
-                        className="flex items-center gap-3 px-4 py-3 w-full text-red-600 hover:bg-red-50 dark:hover:bg-red-900/10 rounded-xl transition-colors font-semibold"
-                    >
-                        <LogOut size={20} />
-                        Logout
-                    </button>
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center justify-center gap-3 w-full py-4 bg-brand-red/10 text-brand-red hover:bg-brand-red hover:text-brand-white rounded-2xl transition-all duration-300 font-black tracking-wider text-sm outline-none"
+                        >
+                            <LogOut size={18} />
+                            DISCONNECT
+                        </button>
+                    </div>
                 </div>
             </aside>
 
-            {/* Main Content */}
-            <main className="flex-1 flex flex-col min-w-0 md:ml-64 transition-all duration-300">
-                <header className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-b border-gray-200 dark:border-gray-700 p-4 md:hidden flex items-center justify-between sticky top-0 z-20">
-                    <span className="font-bold text-lg bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">BudgetApp</span>
+            {/* Main Content Area */}
+            <div className="md:pl-72 flex flex-col min-h-screen transition-all duration-300">
+                {/* Desktop Top Header */}
+                <header className="hidden md:flex items-center justify-between px-10 py-6 sticky top-0 bg-brand-white/80 backdrop-blur-xl z-20">
+                    <div>
+                        <h2 className="text-xs font-black text-brand-dark/30 uppercase tracking-[0.3em]">Overview</h2>
+                        <p className="text-lg font-black text-brand-dark">
+                            {isActive('/') ? 'Financial Dashboard' : isActive('/accounts') ? 'My Accounts' : isActive('/transactions') ? 'Asset Ledger' : 'Reports & Analytics'}
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <button className="p-3 bg-brand-beige/30 text-brand-dark rounded-2xl hover:bg-brand-beige transition-colors">
+                            <Bell size={20} />
+                        </button>
+                        <div className="w-10 h-10 bg-brand-dark rounded-2xl flex items-center justify-center text-brand-white font-black text-sm">
+                            {user?.name?.[0] || 'U'}
+                        </div>
+                    </div>
+                </header>
+
+                {/* Mobile Header */}
+                <header className="bg-brand-dark p-6 md:hidden flex items-center justify-between sticky top-0 z-30 shadow-xl">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-brand-green rounded-lg flex items-center justify-center">
+                            <Wallet className="text-brand-white" size={18} />
+                        </div>
+                        <span className="font-black text-brand-white tracking-tight">VibeBudget</span>
+                    </div>
                     <button
                         onClick={handleLogout}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
+                        className="p-2 text-brand-red bg-brand-red/10 rounded-xl"
                     >
                         <LogOut size={20} />
                     </button>
                 </header>
-                <div className="flex-1 p-4 md:p-8 overflow-auto">
-                    <div className="max-w-7xl mx-auto space-y-6">
+
+                <main className="flex-1 p-6 md:p-10">
+                    <div className="max-w-6xl mx-auto">
                         <Outlet />
                     </div>
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
     );
 }
