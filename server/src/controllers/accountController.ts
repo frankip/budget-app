@@ -1,5 +1,5 @@
-import { Response } from 'express';
-import { AuthRequest } from '../middleware/auth.js';
+import type { Response } from 'express';
+import type { AuthRequest } from '../middleware/auth.js';
 import { prisma } from '../index.js';
 import { z } from 'zod';
 
@@ -12,7 +12,7 @@ const createAccountSchema = z.object({
 export const getAccounts = async (req: AuthRequest, res: Response) => {
     try {
         const accounts = await prisma.account.findMany({
-            where: { userId: req.userId },
+            where: { userId: req.userId! },
             include: {
                 _count: {
                     select: { transactions: true },
@@ -32,7 +32,9 @@ export const createAccount = async (req: AuthRequest, res: Response) => {
 
         const account = await prisma.account.create({
             data: {
-                ...data,
+                name: data.name,
+                type: data.type,
+                isBank: data.isBank ?? false,
                 userId: req.userId!,
             },
         });
@@ -40,7 +42,7 @@ export const createAccount = async (req: AuthRequest, res: Response) => {
         res.status(201).json(account);
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ error: error.errors });
+            return res.status(400).json({ error: error.issues });
         }
         res.status(500).json({ error: 'Internal server error' });
     }
@@ -48,12 +50,12 @@ export const createAccount = async (req: AuthRequest, res: Response) => {
 
 export const getAccountById = async (req: AuthRequest, res: Response) => {
     try {
-        const { id } = req.params;
+        const id = req.params['id'] as string;
 
         const account = await prisma.account.findFirst({
             where: {
-                id,
-                userId: req.userId,
+                id: id!,
+                userId: req.userId!,
             },
             include: {
                 transactions: {

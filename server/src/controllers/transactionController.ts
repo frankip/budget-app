@@ -1,5 +1,5 @@
-import { Response } from 'express';
-import { AuthRequest } from '../middleware/auth.js';
+import type { Response } from 'express';
+import type { AuthRequest } from '../middleware/auth.js';
 import { prisma } from '../index.js';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
@@ -21,7 +21,7 @@ export const getTransactions = async (req: AuthRequest, res: Response) => {
 
         const where: Prisma.TransactionWhereInput = {
             account: {
-                userId: req.userId,
+                userId: req.userId!,
             },
         };
 
@@ -29,10 +29,10 @@ export const getTransactions = async (req: AuthRequest, res: Response) => {
             where.accountId = accountId as string;
         }
 
-        if (startDate || endDate) {
+        if (startDate ?? endDate) {
             where.date = {};
-            if (startDate) where.date.gte = new Date(startDate as string);
-            if (endDate) where.date.lte = new Date(endDate as string);
+            if (startDate) (where.date as Prisma.DateTimeFilter).gte = new Date(startDate as string);
+            if (endDate) (where.date as Prisma.DateTimeFilter).lte = new Date(endDate as string);
         }
 
         if (type) {
@@ -67,7 +67,7 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
         const account = await prisma.account.findFirst({
             where: {
                 id: data.accountId,
-                userId: req.userId,
+                userId: req.userId!,
             },
         });
 
@@ -77,10 +77,14 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
 
         const transaction = await prisma.transaction.create({
             data: {
-                ...data,
-                date: new Date(data.date),
+                accountId: data.accountId,
                 amount: new Prisma.Decimal(data.amount),
-                cost: data.cost ? new Prisma.Decimal(data.cost) : null,
+                type: data.type,
+                date: new Date(data.date),
+                category: data.category ?? null,
+                description: data.description ?? null,
+                recipient: data.recipient ?? null,
+                cost: data.cost != null ? new Prisma.Decimal(data.cost) : null,
             },
             include: {
                 account: true,
@@ -101,7 +105,7 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
         res.status(201).json(transaction);
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ error: error.errors });
+            return res.status(400).json({ error: error.issues });
         }
         res.status(500).json({ error: 'Internal server error' });
     }
@@ -114,7 +118,7 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
 
         // Get all accounts
         const accounts = await prisma.account.findMany({
-            where: { userId: req.userId },
+            where: { userId: req.userId! },
         });
 
         const totalBalance = accounts.reduce((sum, acc) => sum + Number(acc.balance), 0);
@@ -123,7 +127,7 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
         const monthlyTransactions = await prisma.transaction.findMany({
             where: {
                 account: {
-                    userId: req.userId,
+                    userId: req.userId!,
                 },
                 date: {
                     gte: startOfMonth,
@@ -143,8 +147,8 @@ export const getDashboardStats = async (req: AuthRequest, res: Response) => {
         const categoryBreakdown = monthlyTransactions
             .filter(t => t.type === 'EXPENSE' && t.category)
             .reduce((acc, t) => {
-                const cat = t.category || 'Uncategorized';
-                acc[cat] = (acc[cat] || 0) + Number(t.amount);
+                const cat = t.category ?? 'Uncategorized';
+                acc[cat] = (acc[cat] ?? 0) + Number(t.amount);
                 return acc;
             }, {} as Record<string, number>);
 

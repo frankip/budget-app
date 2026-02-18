@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../index.js';
@@ -28,19 +28,19 @@ export const register = async (req: Request, res: Response) => {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
+        // Create user — use null (not undefined) for optional Prisma fields
         const user = await prisma.user.create({
             data: {
                 email,
                 password: hashedPassword,
-                name,
+                name: name ?? null,
             },
         });
 
         // Generate token
         const token = jwt.sign(
             { userId: user.id },
-            process.env.JWT_SECRET || 'supersecret_jwt_key_12345',
+            process.env.JWT_SECRET ?? 'supersecret_jwt_key_12345',
             { expiresIn: '7d' }
         );
 
@@ -54,7 +54,7 @@ export const register = async (req: Request, res: Response) => {
         });
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ error: error.errors });
+            return res.status(400).json({ error: error.issues });
         }
         res.status(500).json({ error: 'Internal server error' });
     }
@@ -79,7 +79,7 @@ export const login = async (req: Request, res: Response) => {
         // Generate token
         const token = jwt.sign(
             { userId: user.id },
-            process.env.JWT_SECRET || 'supersecret_jwt_key_12345',
+            process.env.JWT_SECRET ?? 'supersecret_jwt_key_12345',
             { expiresIn: '7d' }
         );
 
@@ -93,7 +93,7 @@ export const login = async (req: Request, res: Response) => {
         });
     } catch (error) {
         if (error instanceof z.ZodError) {
-            return res.status(400).json({ error: error.errors });
+            return res.status(400).json({ error: error.issues });
         }
         res.status(500).json({ error: 'Internal server error' });
     }
