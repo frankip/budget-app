@@ -10,6 +10,7 @@ const createTransactionSchema = z.object({
     type: z.enum(['INCOME', 'EXPENSE']),
     date: z.string().datetime(),
     category: z.string().optional(),
+    categoryId: z.string().optional(),
     description: z.string().optional(),
     recipient: z.string().optional(),
     cost: z.number().optional(),
@@ -17,7 +18,7 @@ const createTransactionSchema = z.object({
 
 export const getTransactions = async (req: AuthRequest, res: Response) => {
     try {
-        const { accountId, startDate, endDate, type } = req.query;
+        const { accountId, startDate, endDate, type, categoryId } = req.query;
 
         const where: Prisma.TransactionWhereInput = {
             account: {
@@ -27,6 +28,10 @@ export const getTransactions = async (req: AuthRequest, res: Response) => {
 
         if (accountId) {
             where.accountId = accountId as string;
+        }
+
+        if (categoryId) {
+            where.categoryId = categoryId as string;
         }
 
         if (startDate ?? endDate) {
@@ -49,6 +54,7 @@ export const getTransactions = async (req: AuthRequest, res: Response) => {
                         type: true,
                     },
                 },
+                categoryRef: true,
             },
             orderBy: { date: 'desc' },
         });
@@ -82,12 +88,14 @@ export const createTransaction = async (req: AuthRequest, res: Response) => {
                 type: data.type,
                 date: new Date(data.date),
                 category: data.category ?? null,
+                categoryId: data.categoryId ?? null,
                 description: data.description ?? null,
                 recipient: data.recipient ?? null,
                 cost: data.cost != null ? new Prisma.Decimal(data.cost) : null,
             },
             include: {
                 account: true,
+                categoryRef: true,
             },
         });
 

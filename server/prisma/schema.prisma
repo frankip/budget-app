@@ -26,29 +26,40 @@ model Account {
   name         String
   type         AccountType
   balance      Decimal       @default(0)
-  isBank       Boolean       @default(false) 
+  isBank       Boolean       @default(false)
   user         User          @relation(fields: [userId], references: [id])
   transactions Transaction[]
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 }
 
+model Category {
+  id           String          @id @default(uuid())
+  name         String          @unique
+  type         CategoryType
+  transactions Transaction[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+}
+
 model Transaction {
   id          String          @id @default(uuid())
   accountId   String
   amount      Decimal
-  type        TransactionType // INCOME or EXPENSE
+  type        TransactionType
   date        DateTime
-  category    String?         // e.g. "Food", "Transport"
+  // Free-text category (legacy / quick entry)
+  category    String?
+  // Structured category FK (optional)
+  categoryId  String?
   description String?
   isRecurring Boolean         @default(false)
+  recipient   String?
+  cost        Decimal?
   account     Account         @relation(fields: [accountId], references: [id])
+  categoryRef Category?       @relation(fields: [categoryId], references: [id])
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
-  
-  // Expenses specific fields
-  recipient   String?         // Who the money went to
-  cost        Decimal?        // Explicit "cost" field from requirements (could be fee)
 }
 
 enum AccountType {
@@ -59,6 +70,11 @@ enum AccountType {
 }
 
 enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum CategoryType {
   INCOME
   EXPENSE
 }
