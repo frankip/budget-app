@@ -5,6 +5,7 @@ import {
     XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     PieChart, Pie, Cell, Legend, AreaChart, Area
 } from 'recharts';
+import TransactionModal from '../components/TransactionModal';
 
 interface DashboardStats {
     totalBalance: number;
@@ -21,19 +22,21 @@ export default function Dashboard() {
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [isTrxModalOpen, setIsTrxModalOpen] = useState(false);
+
+    const fetchStats = async () => {
+        try {
+            const response = await api.get('/reports/dashboard');
+            setStats(response.data);
+        } catch (err: any) {
+            setError('Failed to fetch dashboard data');
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                const response = await api.get('/reports/dashboard');
-                setStats(response.data);
-            } catch (err: any) {
-                setError('Failed to fetch dashboard data');
-                console.error(err);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchStats();
     }, []);
 
@@ -71,11 +74,20 @@ export default function Dashboard() {
                     </h2>
                     <p className="text-gray-500 dark:text-gray-400 mt-1">Here's what's happening with your money this month.</p>
                 </div>
-                <button className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-indigo-600/30 hover:-translate-y-0.5 active:scale-95">
+                <button
+                    onClick={() => setIsTrxModalOpen(true)}
+                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-bold transition-all shadow-lg shadow-indigo-600/30 hover:-translate-y-0.5 active:scale-95"
+                >
                     <Plus size={20} />
                     New Transaction
                 </button>
             </div>
+
+            <TransactionModal
+                isOpen={isTrxModalOpen}
+                onClose={() => setIsTrxModalOpen(false)}
+                onSuccess={fetchStats}
+            />
 
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

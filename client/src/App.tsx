@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
+import Accounts from './pages/Accounts';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -37,7 +38,7 @@ function App() {
             </ProtectedRoute>
           }>
             <Route index element={<Dashboard />} />
-            <Route path="accounts" element={<div className="p-6 text-xl text-gray-800 dark:text-gray-200">Accounts Management (Coming Soon)</div>} />
+            <Route path="accounts" element={<Accounts />} />
             <Route path="reports" element={<div className="p-6 text-xl text-gray-800 dark:text-gray-200">Financial Reports (Coming Soon)</div>} />
           </Route>
 
