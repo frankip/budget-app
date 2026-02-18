@@ -67,8 +67,8 @@ Currently the token is returned in the JSON response body and must be stored cli
 ---
 
 ## Fix #5 — Implement Charts on the Dashboard (Visualization Requirements)
-**Status:** ⬜ TODO  
-**Commit:** —
+**Status:** ✅ DONE  
+**Commit:** `91f4c42`
 
 The spec requires three charts using Recharts:
 1. **Monthly Spending Trend** — Bar chart (expenses per day/week)
@@ -85,8 +85,8 @@ Currently the Dashboard shows only hardcoded static numbers and placeholder text
 ---
 
 ## Fix #6 — Authentication UI (Login / Register Pages)
-**Status:** ⬜ TODO  
-**Commit:** —
+**Status:** ✅ DONE  
+**Commit:** `91f4c42`
 
 There is no login or register page. The app renders the dashboard directly with no auth flow.
 
