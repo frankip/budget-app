@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Wallet, PieChart, LogOut, User as UserIcon, Bell, ListOrdered } from 'lucide-react';
+import { LayoutDashboard, Wallet, PieChart, LogOut, User as UserIcon, Bell, ListOrdered, Tag } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 export default function Layout() {
@@ -19,6 +19,7 @@ export default function Layout() {
         { path: '/accounts', label: 'Accounts', icon: Wallet },
         { path: '/transactions', label: 'Transactions', icon: ListOrdered },
         { path: '/reports', label: 'Reports', icon: PieChart },
+        { path: '/categories', label: 'Categories', icon: Tag },
     ];
 
     return (
@@ -82,7 +83,7 @@ export default function Layout() {
                     <div>
                         <h2 className="text-xs font-black text-brand-dark/30 uppercase tracking-[0.3em]">Overview</h2>
                         <p className="text-lg font-black text-brand-dark">
-                            {isActive('/') ? 'Financial Dashboard' : isActive('/accounts') ? 'My Accounts' : isActive('/transactions') ? 'Asset Ledger' : 'Reports & Analytics'}
+                            {isActive('/') ? 'Financial Dashboard' : isActive('/accounts') ? 'My Accounts' : isActive('/transactions') ? 'Asset Ledger' : isActive('/categories') ? 'Category Management' : 'Reports & Analytics'}
                         </p>
                     </div>
                     <div className="flex items-center gap-4">

@@ -4,6 +4,7 @@ import Dashboard from './pages/Dashboard';
 import Accounts from './pages/Accounts';
 import Reports from './pages/Reports';
 import Transactions from './pages/Transactions';
+import Categories from './pages/Categories';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -43,6 +44,7 @@ function App() {
             <Route path="accounts" element={<Accounts />} />
             <Route path="transactions" element={<Transactions />} />
             <Route path="reports" element={<Reports />} />
+            <Route path="categories" element={<Categories />} /> {/* Added Categories route */}
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
